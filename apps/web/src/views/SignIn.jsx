@@ -12,6 +12,7 @@ import {
   clerkMessage,
   CodeInput,
   FormError,
+  AppleButton,
   GoogleButton,
   OrDivider,
   PasswordInput,
@@ -61,10 +62,10 @@ export default function SignIn() {
     setError("We couldn't finish signing you in. Please try again.");
   };
 
-  const google = async () => {
+  const sso = async (strategy) => {
     setError("");
     const { error: err } = await signIn.sso({
-      strategy: "oauth_google",
+      strategy,
       redirectCallbackUrl: "/sso-callback",
       redirectUrl: "/dashboard",
     });
@@ -282,7 +283,10 @@ export default function SignIn() {
         <FormError>{error}</FormError>
       </form>
       <OrDivider />
-      <GoogleButton onClick={google} disabled={busy} />
+      <div className="flex flex-col gap-3">
+        <GoogleButton onClick={() => sso("oauth_google")} disabled={busy} />
+        <AppleButton onClick={() => sso("oauth_apple")} disabled={busy} />
+      </div>
       <AuthLinks>
         <p>
           New here?{" "}

@@ -85,6 +85,13 @@ export function courseImage(course) {
   return list[hash % list.length];
 }
 
+// The server keeps the count; it only still counts if the learner finished a lesson today or yesterday (UTC).
+export function currentStreak(user) {
+  if (!user?.last_active_on) return 0;
+  const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  return user.last_active_on >= yesterday ? user.streak : 0;
+}
+
 export function toEmbedUrl(url) {
   if (!url) return null;
   const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/);

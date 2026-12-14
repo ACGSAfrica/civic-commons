@@ -13,6 +13,7 @@ import {
   clerkMessage,
   CodeInput,
   FormError,
+  AppleButton,
   GoogleButton,
   OrDivider,
   PasswordInput,
@@ -50,10 +51,10 @@ export default function SignUp() {
   const passwordError = form.errors.password?.[0] ?? fieldErrors.password;
   const confirmError = form.errors.confirmPassword?.[0];
 
-  const google = async () => {
+  const sso = async (strategy) => {
     setError("");
     const { error: err } = await signUp.sso({
-      strategy: "oauth_google",
+      strategy,
       redirectCallbackUrl: "/sso-callback",
       redirectUrl: "/onboarding",
     });
@@ -183,9 +184,14 @@ export default function SignUp() {
         <FormError>{error}</FormError>
       </form>
       <OrDivider />
-      <GoogleButton onClick={google} disabled={busy}>
-        Sign up with Google
-      </GoogleButton>
+      <div className="flex flex-col gap-3">
+        <GoogleButton onClick={() => sso("oauth_google")} disabled={busy}>
+          Sign up with Google
+        </GoogleButton>
+        <AppleButton onClick={() => sso("oauth_apple")} disabled={busy}>
+          Sign up with Apple
+        </AppleButton>
+      </div>
       <AuthLinks>
         <p>
           Already a member?{" "}

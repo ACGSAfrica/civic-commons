@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useUser } from "@clerk/nextjs";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
-import { getLessonCount, useLearnerSummary, usePublishedCourses } from "@/hooks/useLearner";
+import { useLearnerSummary, usePublishedCourses } from "@/hooks/useLearner";
 import { pillarOf } from "@/lib/civic";
 import { Dial, Kbd } from "@/components/app/kit";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -158,10 +159,7 @@ function NavItems({ items, counts = {} }) {
 function CourseItem({ enrollment, course }) {
   const pathname = usePathname();
   const close = useCloseOnNavigate();
-  const { data: total = 0 } = useQuery({
-    queryKey: ["lessonCount", course.id],
-    queryFn: () => getLessonCount(course.id),
-  });
+  const total = enrollment.lesson_count;
   const done = enrollment.completed_lesson_ids?.length || 0;
   return (
     <SidebarMenuItem>
@@ -246,7 +244,7 @@ function CategoryNav() {
   );
 }
 
-function DeleteAccountDialog({ open, onOpenChange }) {
+export function DeleteAccountDialog({ open, onOpenChange }) {
   const { logout } = useAuth();
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);
@@ -294,6 +292,10 @@ function DeleteAccountDialog({ open, onOpenChange }) {
 
 function UserMenu() {
   const { user, logout, isAuthenticated, isLoadingAuth } = useAuth();
+  const { user: clerkUser } = useUser();
+  const photo = clerkUser?.hasImage && (
+    <AvatarImage src={clerkUser.imageUrl} alt="" className="object-cover" />
+  );
   const [confirmDelete, setConfirmDelete] = useState(false);
   if (isLoadingAuth) return <Skeleton className="size-8 rounded-full" />;
   if (!isAuthenticated) {
@@ -318,6 +320,7 @@ function UserMenu() {
           aria-label="Account menu"
         >
           <Avatar className="size-8">
+            {photo}
             <AvatarFallback className="bg-brand text-xs font-medium text-brand-foreground">
               {initials(user?.full_name)}
             </AvatarFallback>
@@ -327,6 +330,7 @@ function UserMenu() {
         <DropdownMenuContent align="end" sideOffset={8} className="w-64 max-w-[calc(100vw-2rem)]">
           <DropdownMenuLabel className="flex items-center gap-3 font-normal">
             <Avatar className="size-9">
+              {photo}
               <AvatarFallback className="bg-brand text-xs font-medium text-brand-foreground">
                 {initials(user?.full_name)}
               </AvatarFallback>
@@ -341,7 +345,7 @@ function UserMenu() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link href="/onboarding">
+            <Link href="/profile">
               <User /> Edit profile
             </Link>
           </DropdownMenuItem>

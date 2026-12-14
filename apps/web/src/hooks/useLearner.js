@@ -16,13 +16,7 @@ function useMyEnrollments() {
   return useQuery({
     queryKey: ["enrollments", user?.id],
     enabled: !!user,
-    queryFn: async () =>
-      (
-        await api.entities.Enrollment.filter(
-          { created_by_id: user.id },
-          { sort: "-updated_date", limit: 100 },
-        )
-      ).items,
+    queryFn: api.myLearning,
   });
 }
 
@@ -41,9 +35,6 @@ export function useMyCertificates() {
   });
 }
 
-export async function getLessonCount(courseId) {
-  return api.entities.Lesson.count({ course_id: courseId });
-}
 // The first lesson the learner hasn't completed, plus the course's lesson count.
 export function useNextLesson(enrollment, course) {
   return useQuery({

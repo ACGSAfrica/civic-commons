@@ -117,6 +117,7 @@ export default function LessonPlayer() {
     qc.invalidateQueries({ queryKey: ["enrollment", id] });
     qc.invalidateQueries({ queryKey: ["enrollments"] });
     qc.invalidateQueries({ queryKey: ["nextLesson"] });
+    qc.invalidateQueries({ queryKey: ["me"] }); // streak
     if (next) router.push(`/courses/${id}/learn?lesson=${next.id}`);
     else router.push(`/courses/${id}/quiz`);
   };

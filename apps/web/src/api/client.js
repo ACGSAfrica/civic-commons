@@ -49,6 +49,8 @@ export const api = {
   me: () => request("/api/me"),
   updateMe: (data) => request("/api/me", { method: "PATCH", body: data }),
   deleteMe: () => request("/api/me", { method: "DELETE" }),
+  // Own enrollments with each course's lesson_count.
+  myLearning: () => request("/api/me/learning"),
   users: {
     list: () => request("/api/users"),
     setAccess: (id, access_level) => request(`/api/users/${id}`, { method: "PATCH", body: { access_level } }),
