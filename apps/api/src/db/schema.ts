@@ -40,6 +40,9 @@ export const users = pgTable('users', {
   preferred_language: text(),
   pillar: text(),
   onboarded: boolean().notNull().default(false),
+  // Days in a row with a completed lesson, kept by LearningController.completeLesson (server dates, UTC).
+  streak: integer().notNull().default(0),
+  last_active_on: date(),
 });
 
 export const courses = pgTable('courses', {

@@ -17,7 +17,7 @@ import {
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Throttle } from '@nestjs/throttler';
-import { and, asc, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, getTableColumns, isNotNull, isNull, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { isAdmin, SignedIn } from './auth.js';
 import { courseRead, redactBreakdown } from './entities.controller.js';
@@ -43,6 +43,18 @@ const verificationCode = () =>
 @Controller()
 export class LearningController {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
+
+  // The learner's own enrollments, newest activity first, each with its course's lesson count for progress bars.
+  @Get('me/learning')
+  myLearning(@SignedIn() user: User) {
+    return this.db
+      .select({ ...getTableColumns(s.enrollments), lesson_count: count(s.lessons.id) })
+      .from(s.enrollments)
+      .leftJoin(s.lessons, eq(s.lessons.course_id, s.enrollments.course_id))
+      .where(eq(s.enrollments.created_by_id, user.id))
+      .groupBy(s.enrollments.id)
+      .orderBy(desc(s.enrollments.updated_date));
+  }
 
   @Post('courses/:id/enroll')
   @HttpCode(200)
@@ -80,6 +92,17 @@ export class LearningController {
       })
       .where(eq(s.enrollments.id, enrollment.id))
       .returning();
+    // ponytail: UTC days, so a learner far from UTC may see the streak roll over at an odd hour.
+    await this.db
+      .update(s.users)
+      .set({
+        streak: sql`case ${s.users.last_active_on}
+          when current_date then ${s.users.streak}
+          when current_date - 1 then ${s.users.streak} + 1
+          else 1 end`,
+        last_active_on: sql`current_date`,
+      })
+      .where(eq(s.users.id, user.id));
     return updated;
   }
 
