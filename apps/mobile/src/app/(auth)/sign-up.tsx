@@ -2,17 +2,17 @@ import { useAuth, useSignUp } from '@clerk/expo';
 import { useState } from 'react';
 
 import { AuthScreen } from '@/auth-screen';
+import { CodeVerification } from '@/code-verification';
 import { Button, Input } from '@/components';
 import { clerkField, clerkMessage } from '@/lib/clerk-errors';
 import { notify } from '@/lib/notify';
-import { codeSchema, signupSchema } from '@/lib/schemas';
+import { signupSchema } from '@/lib/schemas';
 import { useZodForm } from '@/lib/use-zod-form';
 import { SocialButtons } from '@/social';
 
 export default function SignUp() {
   const { signUp, fetchStatus } = useSignUp();
   const form = useZodForm(signupSchema, { email: '', password: '' });
-  const codeForm = useZodForm(codeSchema, { code: '' });
   const [codeSent, setCodeSent] = useState(false);
   // Stays busy after signing in, until the root layout has loaded the profile and moves on.
   const { isSignedIn } = useAuth();
@@ -31,26 +31,16 @@ export default function SignUp() {
     setCodeSent(true);
   };
 
-  const verify = async () => {
-    const data = codeForm.validate();
-    if (!data) return;
-    const { error } = await signUp.verifications.verifyEmailCode(data);
-    if (error) return codeForm.setError('code', clerkMessage(error));
-    if (signUp.status !== 'complete') {
-      return notify.error('We couldn’t finish creating your account. Please try again.');
-    }
+  const verify = async (code: string) => {
+    const { error } = await signUp.verifications.verifyEmailCode({ code });
+    if (error) return clerkMessage(error);
+    if (signUp.status !== 'complete') return 'We couldn’t finish creating your account. Please try again.';
     await signUp.finalize();
   };
 
   const resend = async () => {
     const { error } = await signUp.verifications.sendEmailCode();
-    if (error) notify.error(clerkMessage(error));
-    else notify.success('We’ve sent you a new code');
-  };
-
-  const changeEmail = () => {
-    setCodeSent(false);
-    codeForm.reset();
+    if (error) return clerkMessage(error);
   };
 
   if (codeSent) {
@@ -59,23 +49,24 @@ export default function SignUp() {
         title="Check your email"
         subtitle={`We sent a 6-digit code to ${form.values.email.trim()}.`}
       >
-        <Input
-          {...codeForm.field('code')}
-          placeholder="6-digit code"
-          keyboardType="number-pad"
-          autoComplete="one-time-code"
-          textContentType="oneTimeCode"
-          maxLength={6}
+        <CodeVerification busy={busy} verify={verify} resend={resend} />
+        <Button
+          title="Use a different email"
+          variant="text"
+          onPress={() => setCodeSent(false)}
+          disabled={busy}
         />
-        <Button title="Verify and continue" onPress={verify} loading={busy} />
-        <Button title="Send a new code" variant="text" onPress={resend} disabled={busy} />
-        <Button title="Use a different email" variant="text" onPress={changeEmail} disabled={busy} />
       </AuthScreen>
     );
   }
 
   return (
-    <AuthScreen title="Create your account" subtitle="Start learning for free." footer={<SocialButtons />}>
+    <AuthScreen
+      title="Create your account"
+      subtitle="Start learning for free."
+      below={<SocialButtons />}
+      actions={<Button title="Sign up" onPress={create} loading={busy} />}
+    >
       <Input
         {...form.field('email')}
         placeholder="Email"
@@ -92,7 +83,6 @@ export default function SignUp() {
         autoComplete="new-password"
         textContentType="newPassword"
       />
-      <Button title="Sign up" onPress={create} loading={busy} />
     </AuthScreen>
   );
 }

@@ -1,7 +1,7 @@
 import { DarkTheme, DefaultTheme, type Theme } from 'expo-router';
 import { useColorScheme } from 'react-native';
 
-const palette = {
+export const palette = {
   light: {
     background: '#FFFFFF',
     text: '#0E1A15',

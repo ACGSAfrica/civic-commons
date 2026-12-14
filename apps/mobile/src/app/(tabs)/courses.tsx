@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
+import { StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { Body, Button, Card, ErrorText, Screen, Title } from '@/components';
 import { api } from '@/lib/api';
 import { PILLARS } from '@/lib/civic';
 import { CardsSkeleton } from '@/loading';
+import { CourseCover } from '@/my-courses';
 
 export default function Courses() {
   // Setup links here with the topic the learner chose.
@@ -31,6 +33,7 @@ export default function Courses() {
             key={course.id}
             onPress={() => router.push({ pathname: '/course/[id]', params: { id: course.id } })}
           >
+            <CourseCover course={course} style={styles.cover} />
             <Body style={{ fontWeight: '600' }}>{course.title}</Body>
             {course.summary ? (
               <Body muted numberOfLines={2}>
@@ -50,3 +53,7 @@ export default function Courses() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: 2, marginBottom: 8 },
+});

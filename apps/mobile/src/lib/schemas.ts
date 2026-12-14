@@ -16,13 +16,6 @@ export const signupSchema = z.object({
   password: z.string().min(15, 'Use at least 15 characters').max(72, 'Use 72 characters or fewer'),
 });
 
-export const codeSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .regex(/^\d{6}$/, 'Enter the 6-digit code'),
-});
-
 export const nameSchema = z.object({
   name: z
     .string()

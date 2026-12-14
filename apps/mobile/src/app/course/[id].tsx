@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { StyleSheet } from 'react-native';
 
 import { Body, Card, ErrorText, Screen, Title } from '@/components';
 import { api } from '@/lib/api';
 import { Bone, CardsSkeleton, Skeleton } from '@/loading';
+import { CourseCover } from '@/my-courses';
 
 export default function CourseDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -19,6 +21,7 @@ export default function CourseDetail() {
       {course.isPending ? (
         <>
           <Skeleton>
+            <Bone height={200} />
             <Bone width="70%" height={30} />
             <Bone height={16} />
             <Bone width="80%" height={16} />
@@ -29,6 +32,7 @@ export default function CourseDetail() {
         <ErrorText>Could not load this course. {course.error.message}</ErrorText>
       ) : (
         <>
+          <CourseCover course={course.data} style={styles.cover} />
           <Title>{course.data.title}</Title>
           {course.data.summary ? <Body muted>{course.data.summary}</Body> : null}
           <Body style={{ fontWeight: '600', marginTop: 8 }}>Lessons</Body>
@@ -53,3 +57,7 @@ export default function CourseDetail() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: 2, marginBottom: 4 },
+});

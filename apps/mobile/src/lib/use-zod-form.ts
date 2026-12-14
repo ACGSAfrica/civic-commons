@@ -24,10 +24,6 @@ export function useZodForm<T extends Values>(schema: z.ZodType<T>, initial: T) {
   return {
     values,
     setError,
-    reset: () => {
-      setValues(initial);
-      setErrors({});
-    },
     // Spread onto an <Input>.
     field: (name: keyof T) => ({
       value: values[name],

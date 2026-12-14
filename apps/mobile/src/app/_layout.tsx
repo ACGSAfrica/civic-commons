@@ -8,8 +8,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Header } from '@/header';
 import { setTokenGetter } from '@/lib/api';
+import '@/lib/appearance';
 import { useMe } from '@/lib/me';
-import { useNavigationTheme } from '@/theme';
+import { useColors, useNavigationTheme } from '@/theme';
 import { Toaster } from '@/toaster';
 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? '';
@@ -18,6 +19,7 @@ if (!publishableKey) throw new Error('Set EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY in a
 const queryClient = new QueryClient();
 
 function RootNavigator() {
+  const c = useColors();
   const { isLoaded, isSignedIn, getToken } = useAuth();
   setTokenGetter(getToken);
   const me = useMe();
@@ -35,6 +37,12 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="course/[id]" options={withHeader} />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="edit-name" options={{ ...withHeader, title: 'Your name' }} />
+        <Stack.Screen name="edit/[field]" options={withHeader} />
+        <Stack.Screen
+          name="appearance"
+          options={{ ...sheet, contentStyle: { backgroundColor: c.background } }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={!isSignedIn || signingIn}>
         <Stack.Screen name="(auth)" />
@@ -44,6 +52,13 @@ function RootNavigator() {
     </Stack>
   );
 }
+
+// Native iOS form sheet that sizes itself to what's inside.
+const sheet = {
+  presentation: 'formSheet',
+  sheetAllowedDetents: 'fitToContents',
+  sheetGrabberVisible: true,
+} as const;
 
 const withHeader = {
   headerShown: true,

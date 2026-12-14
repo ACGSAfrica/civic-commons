@@ -3,20 +3,23 @@ import { StyleSheet, View } from 'react-native';
 
 import { Body, Screen, Title } from '@/components';
 
-// Shared layout for log in and sign up: heading, then the form, then anything below it (social buttons).
+// Shared layout for log in and sign up: heading, the form, anything below it (social buttons),
+// and the main actions pinned to the bottom.
 export function AuthScreen({
   title,
   subtitle,
   children,
-  footer,
+  below,
+  actions,
 }: {
   title: string;
   subtitle: string;
   children: ReactNode;
-  footer?: ReactNode;
+  below?: ReactNode;
+  actions?: ReactNode;
 }) {
   return (
-    <Screen underHeader>
+    <Screen underHeader footer={actions}>
       <View style={styles.sections}>
         <View style={styles.heading}>
           <Title accessibilityRole="header" style={styles.title}>
@@ -25,7 +28,7 @@ export function AuthScreen({
           <Body muted>{subtitle}</Body>
         </View>
         <View style={styles.form}>{children}</View>
-        {footer}
+        {below}
       </View>
     </Screen>
   );

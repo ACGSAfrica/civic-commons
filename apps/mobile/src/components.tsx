@@ -1,5 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { Tick02Icon, ViewIcon, ViewOffIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react-native';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,27 +14,78 @@ import {
   type TextProps,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Spinner } from '@/loading';
 import { font, useColors } from '@/theme';
 
-export function Screen({ children, underHeader }: { children: ReactNode; underHeader?: boolean }) {
+// `footer` pins the main action to the bottom, where it rides just above the keyboard while typing.
+export function Screen({
+  children,
+  underHeader,
+  footer,
+}: {
+  children: ReactNode;
+  underHeader?: boolean;
+  footer?: ReactNode;
+}) {
   const c = useColors();
+  const { top } = useSafeAreaInsets();
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: c.background }}
       edges={underHeader ? ['left', 'right'] : ['top', 'left', 'right']}
     >
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior="padding"
+        enabled={!!footer}
+        // Our stack header is 52pt below the status bar (see header.tsx).
+        keyboardVerticalOffset={underHeader ? top + 52 : 0}
       >
-        {children}
-      </ScrollView>
+        <ScrollView
+          contentInsetAdjustmentBehavior="automatic"
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.content}
+        >
+          {children}
+        </ScrollView>
+        {footer ? <Footer>{footer}</Footer> : null}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
+}
+
+export function Footer({ children }: { children: ReactNode }) {
+  const c = useColors();
+  const { bottom } = useSafeAreaInsets();
+  const keyboard = useKeyboardShown();
+  return (
+    <View
+      style={[
+        styles.footer,
+        { borderTopColor: c.border, paddingBottom: keyboard ? 12 : Math.max(bottom, 12) },
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+function useKeyboardShown() {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const [show, hide] =
+      Platform.OS === 'ios'
+        ? (['keyboardWillShow', 'keyboardWillHide'] as const)
+        : (['keyboardDidShow', 'keyboardDidHide'] as const);
+    const subs = [
+      Keyboard.addListener(show, () => setShown(true)),
+      Keyboard.addListener(hide, () => setShown(false)),
+    ];
+    return () => subs.forEach((sub) => sub.remove());
+  }, []);
+  return shown;
 }
 
 export function Title(props: TextProps) {
@@ -114,38 +170,109 @@ export function ErrorText(props: TextProps) {
 export function Input({ error, ...props }: TextInputProps & { error?: string }) {
   const c = useColors();
   const [focused, setFocused] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const secret = !!props.secureTextEntry;
   return (
     <View style={styles.field}>
-      <TextInput
-        placeholderTextColor={c.muted}
-        accessibilityLabel={props.placeholder}
-        accessibilityHint={error}
-        {...props}
-        onFocus={(e) => {
-          setFocused(true);
-          props.onFocus?.(e);
-        }}
-        onBlur={(e) => {
-          setFocused(false);
-          props.onBlur?.(e);
-        }}
-        style={[
-          styles.input,
-          {
-            color: c.text,
-            borderColor: error ? c.danger : focused ? c.primary : c.surface,
-            backgroundColor: focused ? c.background : c.surface,
-          },
-          props.style,
-        ]}
-      />
+      <View>
+        <TextInput
+          placeholderTextColor={c.muted}
+          accessibilityLabel={props.placeholder}
+          accessibilityHint={error}
+          {...props}
+          onFocus={(e) => {
+            setFocused(true);
+            props.onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            props.onBlur?.(e);
+          }}
+          style={[
+            styles.input,
+            {
+              color: c.text,
+              borderColor: error ? c.danger : focused ? c.primary : c.surface,
+              backgroundColor: focused ? c.background : c.surface,
+            },
+            secret && styles.secretInput,
+            props.style,
+          ]}
+          secureTextEntry={secret && !revealed}
+        />
+        {secret ? (
+          <Pressable
+            onPress={() => setRevealed((r) => !r)}
+            accessibilityRole="button"
+            accessibilityLabel={revealed ? 'Hide password' : 'Show password'}
+            hitSlop={8}
+            style={styles.reveal}
+          >
+            <HugeiconsIcon icon={revealed ? ViewOffIcon : ViewIcon} size={20} color={c.muted} />
+          </Pressable>
+        ) : null}
+      </View>
       {error ? <ErrorText style={styles.fieldError}>{error}</ErrorText> : null}
     </View>
   );
 }
 
+export function Options({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.options}>
+      {children}
+    </View>
+  );
+}
+
+export function Option({
+  label,
+  on,
+  onPress,
+  lead,
+}: {
+  label: string;
+  on: boolean;
+  onPress: () => void;
+  lead?: ReactNode;
+}) {
+  const c = useColors();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: on }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.option,
+        { backgroundColor: on ? c.selected : c.surface, opacity: pressed ? 0.7 : 1 },
+      ]}
+    >
+      <View
+        style={[
+          styles.box,
+          { borderColor: on ? c.primary : c.muted, backgroundColor: on ? c.primary : c.background },
+        ]}
+      >
+        {on ? <HugeiconsIcon icon={Tick02Icon} size={14} color={c.onPrimary} strokeWidth={3} /> : null}
+      </View>
+      {lead}
+      <Body style={[{ flex: 1 }, on && styles.chosen]}>{label}</Body>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   content: { padding: 20, gap: 12 },
+  footer: {
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    gap: 4,
+  },
   title: { fontFamily: font, fontSize: 26, fontWeight: '700' },
   body: { fontFamily: font, fontSize: 16, lineHeight: 22 },
   card: { padding: 16, borderRadius: 2, borderWidth: StyleSheet.hairlineWidth, gap: 4 },
@@ -161,6 +288,35 @@ const styles = StyleSheet.create({
   buttonText: { fontFamily: font, fontSize: 16, fontWeight: '600' },
   field: { gap: 6 },
   fieldError: { fontSize: 14, lineHeight: 20 },
+  secretInput: { paddingRight: 52 },
+  reveal: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 0,
+    width: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  options: { gap: 8 },
+  option: {
+    minHeight: 56,
+    borderRadius: 2,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  box: {
+    width: 22,
+    height: 22,
+    borderWidth: 2,
+    borderRadius: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chosen: { fontWeight: '500' },
   input: {
     minHeight: 52,
     borderWidth: 1.5,

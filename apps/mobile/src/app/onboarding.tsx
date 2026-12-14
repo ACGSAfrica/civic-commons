@@ -1,14 +1,15 @@
 import { useAuth } from '@clerk/expo';
-import { ArrowLeft01Icon, Cancel01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { ArrowLeft01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AccessibilityInfo,
   Alert,
   Animated,
   BackHandler,
+  KeyboardAvoidingView,
   Easing,
   Image,
   Pressable,
@@ -20,7 +21,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CertificatePreview } from '@/certificate';
-import { Body, Button, ErrorText, Input, Screen } from '@/components';
+import { Body, Button, ErrorText, Footer, Input, Option, Options, Screen } from '@/components';
 import { Flag } from '@/flag';
 import { api, type User } from '@/lib/api';
 import { COUNTRIES, LANGUAGES, PILLARS } from '@/lib/civic';
@@ -200,8 +201,7 @@ function OnboardingForm({ user }: { user: User }) {
         />
       </>
     ),
-    // The keyboard is open here, so the button sits under the field instead.
-    name: null,
+    name: <Button title="Save my profile" onPress={save} loading={saving} />,
     done: pillar ? (
       <>
         <Button
@@ -216,121 +216,121 @@ function OnboardingForm({ user }: { user: User }) {
   }[key];
 
   return (
-    <SafeAreaView style={[styles.flex, { backgroundColor: c.background }]}>
-      {key === 'done' ? null : (
-        <View style={styles.header}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={step > 0 ? 'Back' : editing ? 'Close' : 'Exit and log out'}
-            hitSlop={10}
-            disabled={saving}
-            onPress={back}
-            style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
-          >
-            <HugeiconsIcon
-              icon={step > 0 ? ArrowLeft01Icon : Cancel01Icon}
-              size={26}
-              color={c.text}
-              strokeWidth={1.8}
-            />
-          </Pressable>
-          <Progress value={step + 1} />
-        </View>
-      )}
-
-      {/* Keyed by step, so every question starts at the top. */}
-      <ScrollView
-        key={key}
-        style={styles.flex}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-      >
-        <Guide title={title} tip={tip} />
-
-        {key === 'country' && (
-          <Options label="Country">
-            {COUNTRIES.map((x) => (
-              <Option
-                key={x}
-                label={x}
-                on={country === x}
-                onPress={() => setCountry(x)}
-                lead={<Flag country={x} />}
+    <SafeAreaView edges={['top', 'left', 'right']} style={[styles.flex, { backgroundColor: c.background }]}>
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
+        {key === 'done' ? null : (
+          <View style={styles.header}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={step > 0 ? 'Back' : editing ? 'Close' : 'Exit and log out'}
+              hitSlop={10}
+              disabled={saving}
+              onPress={back}
+              style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
+            >
+              <HugeiconsIcon
+                icon={step > 0 ? ArrowLeft01Icon : Cancel01Icon}
+                size={26}
+                color={c.text}
+                strokeWidth={1.8}
               />
-            ))}
-          </Options>
-        )}
-
-        {key === 'language' && (
-          <Options label="Language">
-            {LANGUAGES.map((x) => (
-              <Option key={x} label={x} on={lang === x} onPress={() => setLang(x)} />
-            ))}
-          </Options>
-        )}
-
-        {key === 'topic' && (
-          <Options label="Topic to start with">
-            {Object.entries(PILLARS).map(([k, p]) => (
-              // Tapping the chosen topic again clears it, since the step is optional.
-              <Option
-                key={k}
-                label={p.label}
-                on={pillar === k}
-                onPress={() => setPillar(pillar === k ? '' : k)}
-              />
-            ))}
-          </Options>
-        )}
-
-        {key === 'name' && (
-          <View style={styles.form}>
-            <Input
-              accessibilityLabel="Full name"
-              placeholder="e.g. Ama Serwaa Mensah"
-              {...form.field('name')}
-              autoFocus
-              autoCapitalize="words"
-              autoCorrect={false}
-              autoComplete="name"
-              textContentType="name"
-              maxLength={100}
-              returnKeyType="done"
-              onSubmitEditing={save}
-            />
-            <Button title="Save my profile" onPress={save} loading={saving} />
+            </Pressable>
+            <Progress value={step + 1} />
           </View>
         )}
 
-        {key === 'done' && (
-          <View style={styles.form}>
-            <View style={[styles.summary, { borderColor: c.border }]}>
-              {[
-                ['Certificate name', name],
-                ['Country', country],
-                ['Language', lang],
-                ['Starting with', pillar ? PILLARS[pillar].short : 'Home'],
-              ].map(([label, value], i) => (
-                <View
-                  key={label}
-                  accessible
-                  style={[
-                    styles.summaryRow,
-                    { borderTopColor: c.border, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 },
-                  ]}
-                >
-                  <Body muted>{label}</Body>
-                  <Body style={styles.summaryValue}>{value}</Body>
-                </View>
+        {/* Keyed by step, so every question starts at the top. */}
+        <ScrollView
+          key={key}
+          style={styles.flex}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Guide title={title} tip={tip} />
+
+          {key === 'country' && (
+            <Options label="Country">
+              {COUNTRIES.map((x) => (
+                <Option
+                  key={x}
+                  label={x}
+                  on={country === x}
+                  onPress={() => setCountry(x)}
+                  lead={<Flag country={x} />}
+                />
               ))}
-            </View>
-            <CertificatePreview name={name} />
-          </View>
-        )}
-      </ScrollView>
+            </Options>
+          )}
 
-      {footer ? <View style={[styles.footer, { borderTopColor: c.border }]}>{footer}</View> : null}
+          {key === 'language' && (
+            <Options label="Language">
+              {LANGUAGES.map((x) => (
+                <Option key={x} label={x} on={lang === x} onPress={() => setLang(x)} />
+              ))}
+            </Options>
+          )}
+
+          {key === 'topic' && (
+            <Options label="Topic to start with">
+              {Object.entries(PILLARS).map(([k, p]) => (
+                // Tapping the chosen topic again clears it, since the step is optional.
+                <Option
+                  key={k}
+                  label={p.label}
+                  on={pillar === k}
+                  onPress={() => setPillar(pillar === k ? '' : k)}
+                />
+              ))}
+            </Options>
+          )}
+
+          {key === 'name' && (
+            <View style={styles.form}>
+              <Input
+                accessibilityLabel="Full name"
+                placeholder="e.g. Ama Serwaa Mensah"
+                {...form.field('name')}
+                autoFocus
+                autoCapitalize="words"
+                autoCorrect={false}
+                autoComplete="name"
+                textContentType="name"
+                maxLength={100}
+                returnKeyType="done"
+                onSubmitEditing={save}
+              />
+            </View>
+          )}
+
+          {key === 'done' && (
+            <View style={styles.form}>
+              <View style={[styles.summary, { borderColor: c.border }]}>
+                {[
+                  ['Certificate name', name],
+                  ['Country', country],
+                  ['Language', lang],
+                  ['Starting with', pillar ? PILLARS[pillar].short : 'Home'],
+                ].map(([label, value], i) => (
+                  <View
+                    key={label}
+                    accessible
+                    style={[
+                      styles.summaryRow,
+                      { borderTopColor: c.border, borderTopWidth: i ? StyleSheet.hairlineWidth : 0 },
+                    ]}
+                  >
+                    <Body muted>{label}</Body>
+                    <Body style={styles.summaryValue}>{value}</Body>
+                  </View>
+                ))}
+              </View>
+              <CertificatePreview name={name} />
+            </View>
+          )}
+        </ScrollView>
+
+        <Footer>{footer}</Footer>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -385,51 +385,6 @@ function Guide({ title, tip }: { title: string; tip: string }) {
   );
 }
 
-function Options({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.options}>
-      {children}
-    </View>
-  );
-}
-
-function Option({
-  label,
-  on,
-  onPress,
-  lead,
-}: {
-  label: string;
-  on: boolean;
-  onPress: () => void;
-  lead?: ReactNode;
-}) {
-  const c = useColors();
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityLabel={label}
-      accessibilityState={{ checked: on }}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.option,
-        { backgroundColor: on ? c.selected : c.surface, opacity: pressed ? 0.7 : 1 },
-      ]}
-    >
-      <View
-        style={[
-          styles.box,
-          { borderColor: on ? c.primary : c.muted, backgroundColor: on ? c.primary : c.background },
-        ]}
-      >
-        {on ? <HugeiconsIcon icon={Tick02Icon} size={14} color={c.onPrimary} strokeWidth={3} /> : null}
-      </View>
-      {lead}
-      <Body style={[styles.flex, on && styles.chosen]}>{label}</Body>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 16, height: 52, paddingHorizontal: 20 },
@@ -452,37 +407,8 @@ const styles = StyleSheet.create({
   },
   question: { fontFamily: font, fontSize: 19, lineHeight: 24, fontWeight: '600' },
   tip: { fontSize: 15, lineHeight: 20 },
-  options: { gap: 8 },
-  option: {
-    minHeight: 56,
-    borderRadius: 2,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  box: {
-    width: 22,
-    height: 22,
-    borderWidth: 2,
-    borderRadius: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chosen: { fontWeight: '500' },
   form: { gap: 16 },
   summary: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 2, paddingHorizontal: 16 },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingVertical: 13 },
   summaryValue: { flexShrink: 1, textAlign: 'right', fontWeight: '500' },
-  footer: {
-    width: '100%',
-    maxWidth: 600,
-    alignSelf: 'center',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 8,
-    gap: 4,
-  },
 });

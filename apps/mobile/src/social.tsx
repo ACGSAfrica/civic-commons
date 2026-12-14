@@ -9,8 +9,8 @@ import { notify } from '@/lib/notify';
 import { font, useColors } from '@/theme';
 
 const providers = [
-  { strategy: 'oauth_apple', icon: 'apple', label: 'Continue with Apple', variant: 'inverse' },
   { strategy: 'oauth_google', icon: 'google', label: 'Continue with Google', variant: 'subtle' },
+  { strategy: 'oauth_apple', icon: 'apple', label: 'Continue with Apple', variant: 'inverse' },
 ] as const;
 type Strategy = (typeof providers)[number]['strategy'];
 

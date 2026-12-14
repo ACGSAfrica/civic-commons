@@ -1,4 +1,4 @@
-const BASE = `${process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'}/api`;
+export const BASE = `${process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000'}/api`;
 
 type GetToken = () => Promise<string | null>;
 let getToken: GetToken = async () => null;
@@ -99,6 +99,8 @@ export type User = Row & {
   preferred_language: string | null;
   pillar: string | null;
   onboarded: boolean;
+  streak: number;
+  last_active_on: string | null;
 };
 
 type Filter<T> = Partial<{ [K in keyof T]: T[K] extends string | number | boolean | null ? T[K] : never }>;
@@ -132,9 +134,11 @@ export const api = {
     Certificate: entity<Certificate>('Certificate'),
   },
   me: () => request<User>('/me'),
+  myLearning: () => request<(Enrollment & { lesson_count: number })[]>('/me/learning'),
   updateMe: (
     data: Partial<Pick<User, 'full_name' | 'country' | 'preferred_language' | 'pillar' | 'onboarded'>>,
   ) => request<User>('/me', { method: 'PATCH', body: data }),
+  deleteMe: () => request<null>('/me', { method: 'DELETE' }),
   enroll: (courseId: string) => request<Enrollment>(`/courses/${courseId}/enroll`, { method: 'POST' }),
   completeLesson: (lessonId: string) =>
     request<Enrollment>(`/lessons/${lessonId}/complete`, { method: 'POST' }),
