@@ -10,7 +10,6 @@ import { ClerkWebhookController } from './clerk-webhook.controller.js';
 import { ContactController } from './contact.controller.js';
 import { DiscussionController } from './discussion.controller.js';
 import { EntitiesController } from './entities.controller.js';
-import { FellowshipController } from './fellowship.controller.js';
 import { HealthController } from './health.controller.js';
 import { LearningController } from './learning.controller.js';
 import { mediaDisk, UploadsController } from './uploads.controller.js';
@@ -36,7 +35,6 @@ class Throttle extends ThrottlerGuard {
     ContactController,
     DiscussionController,
     EntitiesController,
-    FellowshipController,
     HealthController,
     UsersController,
     LearningController,

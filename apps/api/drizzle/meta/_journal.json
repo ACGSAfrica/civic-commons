@@ -57,6 +57,20 @@
       "when": 1796814520359,
       "tag": "0007_post_edits_fellowship_status",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797233103960,
+      "tag": "0008_learning_streak",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797421096657,
+      "tag": "0009_drop_fellowship_applications",
+      "breakpoints": true
     }
   ]
 }

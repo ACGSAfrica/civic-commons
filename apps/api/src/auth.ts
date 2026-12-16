@@ -37,7 +37,11 @@ export class AuthGuard implements CanActivate {
   private async userFor(token: string): Promise<User | null> {
     let clerkId: string;
     try {
-      ({ sub: clerkId } = await verifyToken(token, { secretKey, authorizedParties }));
+      const claims = await verifyToken(token, { secretKey });
+      // Browser tokens always name the site they were made for, so check it. Tokens from the mobile app have no
+      // azp, and passing authorizedParties to verifyToken would reject them all.
+      if (claims.azp && authorizedParties && !authorizedParties.includes(claims.azp)) return null;
+      clerkId = claims.sub;
     } catch {
       return null;
     }

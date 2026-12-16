@@ -65,11 +65,6 @@ export default function CtaFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/fellowship" className="transition-colors hover:text-forest">
-                    Y-PEG Fellowship
-                  </Link>
-                </li>
-                <li>
                   <Link href="/#how" className="transition-colors hover:text-forest">
                     How it works
                   </Link>

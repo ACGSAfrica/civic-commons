@@ -172,6 +172,41 @@ describe('quizzes and certificates', () => {
   });
 });
 
+describe('streaks', () => {
+  test('a lesson a day grows the streak, the same day keeps it, a missed day resets it', async () => {
+    const admin = await makeUser({ role: 'admin' });
+    const { course, lesson } = await makeCourse(admin, { status: 'published' });
+    const streakAfter = async (fields) => {
+      const learner = await makeUser({ access_level: 'full', ...fields });
+      await finishLessons(learner, course.id, lesson.id);
+      const [row] = await db
+        .select()
+        .from(s.users)
+        .where(sql`${s.users.id} = ${learner.id}`);
+      return row.streak;
+    };
+    assert.equal(await streakAfter({}), 1);
+    assert.equal(await streakAfter({ streak: 4, last_active_on: sql`current_date - 1` }), 5);
+    assert.equal(await streakAfter({ streak: 4, last_active_on: sql`current_date` }), 4);
+    assert.equal(await streakAfter({ streak: 4, last_active_on: sql`current_date - 2` }), 1);
+  });
+});
+
+describe('my learning', () => {
+  test("lists only the learner's own enrollments, with lesson counts", async () => {
+    const admin = await makeUser({ role: 'admin' });
+    const { course, lesson } = await makeCourse(admin, { status: 'published' });
+    const learner = await makeUser({ access_level: 'full' });
+    await finishLessons(learner, course.id, lesson.id);
+    await learning.enroll(admin, course.id);
+
+    const mine = await learning.myLearning(learner);
+    assert.equal(mine.length, 1);
+    assert.equal(mine[0].lesson_count, 1);
+    assert.deepEqual(mine[0].completed_lesson_ids, [lesson.id]);
+  });
+});
+
 describe('admin course editor', () => {
   test('validates the course and saves the tree in one go', async () => {
     const admin = await makeUser({ role: 'admin' });

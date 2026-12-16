@@ -3,11 +3,10 @@ import { Badge } from "@/components/ui/badge";
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { useAuth } from "@/lib/AuthContext";
-import { getLessonCount, useLearnerSummary, useNextLesson } from "@/hooks/useLearner";
-import { courseImage, isFullAccess, pillarOf } from "@/lib/civic";
+import { useLearnerSummary, useNextLesson } from "@/hooks/useLearner";
+import { courseImage, currentStreak, isFullAccess, pillarOf } from "@/lib/civic";
 import CourseCard from "@/components/app/CourseCard";
 import { Meter, PillarTag } from "@/components/app/kit";
 import { Button } from "@/components/ui/button";
@@ -97,10 +96,7 @@ function Hero({ enrollment, course, firstName, stats }) {
 }
 
 function ContinueCard({ enrollment, course }) {
-  const { data: total = 0 } = useQuery({
-    queryKey: ["lessonCount", course.id],
-    queryFn: () => getLessonCount(course.id),
-  });
+  const total = enrollment.lesson_count;
   const done = enrollment.completed_lesson_ids?.length || 0;
   return (
     <Link href={`/courses/${course.id}/learn`} className="group block space-y-3">
@@ -230,6 +226,7 @@ export default function Dashboard() {
           course={featured}
           firstName={firstName}
           stats={[
+            ["Day streak", currentStreak(user)],
             ["Lessons done", s.lessonsDone],
             ["Certificates", s.certs.length],
           ]}

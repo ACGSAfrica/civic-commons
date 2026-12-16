@@ -85,7 +85,6 @@ const RULES: Record<string, Rule> = {
   Enrollment: { table: s.enrollments, read: ownOrAdmin(s.enrollments), write: 'none' },
   Certificate: { table: s.certificates, read: ownOrAdmin(s.certificates), write: 'none' },
   ContactMessage: { table: s.contactMessages, read: adminOnly, write: 'none' },
-  FellowshipApplication: { table: s.fellowshipApplications, read: adminOnly, write: 'none' },
 };
 
 const SYSTEM = new Set([

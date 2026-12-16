@@ -8,6 +8,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "icon": "./assets/civic.icon",
       "supportsTablet": true,
       "bundleIdentifier": "org.africaciviccommons.app"
     },
@@ -16,7 +17,6 @@
       "adaptiveIcon": {
         "backgroundColor": "#0C6E4D",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -35,10 +35,53 @@
           "image": "./assets/splash-logo.png",
           "imageWidth": 240,
           "resizeMode": "contain",
-          "backgroundColor": "#FFFFFF",
-          "dark": {
-            "image": "./assets/splash-logo-dark.png",
-            "backgroundColor": "#0D1311"
+          "backgroundColor": "#0C6E4D"
+        }
+      ],
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo for your profile.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "ios": {
+            "fonts": [
+              "./assets/fonts/GeneralSans-Regular.ttf",
+              "./assets/fonts/GeneralSans-Medium.ttf",
+              "./assets/fonts/GeneralSans-Semibold.ttf",
+              "./assets/fonts/GeneralSans-Bold.ttf"
+            ]
+          },
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "General Sans",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/GeneralSans-Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "./assets/fonts/GeneralSans-Medium.ttf",
+                    "weight": 500
+                  },
+                  {
+                    "path": "./assets/fonts/GeneralSans-Semibold.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "./assets/fonts/GeneralSans-Bold.ttf",
+                    "weight": 700
+                  }
+                ]
+              }
+            ]
           }
         }
       ]

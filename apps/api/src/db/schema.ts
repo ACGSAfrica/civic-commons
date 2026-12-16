@@ -40,6 +40,9 @@ export const users = pgTable('users', {
   preferred_language: text(),
   pillar: text(),
   onboarded: boolean().notNull().default(false),
+  // Days in a row with a completed lesson, kept by LearningController.completeLesson (server dates, UTC).
+  streak: integer().notNull().default(0),
+  last_active_on: date(),
 });
 
 export const courses = pgTable('courses', {
@@ -191,17 +194,6 @@ export const postReports = pgTable(
   },
   (t) => [unique().on(t.created_by_id, t.post_id), index().on(t.course_id)],
 );
-
-/** Public Y-PEG fellowship applications: separate from course enrolment and need no account. */
-export const fellowshipApplications = pgTable('fellowship_applications', {
-  ...base,
-  name: text().notNull(),
-  email: text().notNull(),
-  country: text().notNull(),
-  organisation: text(),
-  motivation: text().notNull(),
-  status: text().notNull().default('new'),
-});
 
 export type User = typeof users.$inferSelect;
 

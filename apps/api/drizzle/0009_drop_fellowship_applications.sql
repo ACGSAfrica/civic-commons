@@ -1,0 +1,1 @@
+DROP TABLE "fellowship_applications" CASCADE;

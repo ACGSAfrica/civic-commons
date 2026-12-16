@@ -1,5 +1,4 @@
 import React from "react";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 // Cohort 1 dates from the ACGS proposal. Week marks count from teaching starting on 1 March.
@@ -33,12 +32,6 @@ export default function FellowshipSection() {
               The first cohort is in Ghana.
             </p>
           </div>
-          <Link
-            href="/fellowship"
-            className="self-start whitespace-nowrap rounded-xs bg-pine px-6 py-4 text-base font-medium text-white transition hover:bg-pine-hover md:self-auto"
-          >
-            Apply for the fellowship
-          </Link>
         </div>
 
         {/* Phones and tablets: a vertical list. Wide screens: a ruler with every mark placed to scale. */}
@@ -77,7 +70,7 @@ export default function FellowshipSection() {
             )}
           </ol>
           <p className="mt-8 text-[15px] text-steel lg:absolute lg:bottom-0 lg:left-0 lg:mt-0">
-            Join, learn, apply, present. Courses are free to everyone, whether or not you apply.
+            Courses are free to everyone, whether or not you join the fellowship.
           </p>
         </div>
       </div>

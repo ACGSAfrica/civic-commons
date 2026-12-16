@@ -53,11 +53,7 @@ export default function Impact() {
 // Trust strip that sits under the hero, like a course marketplace's "trusted by" row.
 export function PartnerStrip() {
   return (
-    <section
-      id="partners"
-      aria-label="Partners"
-      className="mx-3 rounded-xs bg-surface px-5 py-12 md:mx-4 md:px-8 md:py-16"
-    >
+    <section id="partners" aria-label="Partners" className="bg-surface px-5 py-12 md:px-8 md:py-16">
       <div className="mx-auto max-w-6xl">
         <p className="text-center text-base text-steel md:text-lg">
           Co-created with civil society, community radio, and local assemblies across Ghana

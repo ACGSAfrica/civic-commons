@@ -186,10 +186,7 @@ export const ImageIcon = custom(
     <circle cx="9" cy="9.5" r="1.5" />
     <path d="m20.5 15-4.5-4.5-9 9" />
   </>,
-);
-// Graduation cap, for the fellowship.
-export const Fellowship = custom(<path d="M12 4 3 8l9 4 9-4zM7 10v4c0 1.5 2.2 3 5 3s5-1.5 5-3v-4m4-2v5" />);
-// Curved arrow back, for replying.
+); // Curved arrow back, for replying.
 export const Reply = custom(<path d="M9.5 6.5 4.5 11.5l5 5M4.5 11.5H14a5.5 5.5 0 0 1 5.5 5.5v1" />);
 // Page with a plus, for creating something new.
 export const FilePlus = custom(

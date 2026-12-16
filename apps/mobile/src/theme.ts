@@ -1,7 +1,7 @@
 import { DarkTheme, DefaultTheme, type Theme } from 'expo-router';
 import { useColorScheme } from 'react-native';
 
-const palette = {
+export const palette = {
   light: {
     background: '#FFFFFF',
     text: '#0E1A15',
@@ -10,6 +10,13 @@ const palette = {
     muted: '#5A6560',
     border: '#DCE3DF',
     surface: '#F5F8F6',
+    selected: '#E3F0EA',
+    bone: '#EDEFEE',
+    danger: '#CE2D22',
+    toast: '#0E1A15',
+    onToast: '#FFFFFF',
+    toastSuccess: '#3DC28A',
+    toastError: '#FF7A6E',
   },
   dark: {
     background: '#0D1311',
@@ -19,6 +26,13 @@ const palette = {
     muted: '#9AA39F',
     border: '#262E2B',
     surface: '#151C19',
+    selected: '#16322A',
+    bone: '#1E2522',
+    danger: '#FF7A6E',
+    toast: '#2A3430',
+    onToast: '#EBEFED',
+    toastSuccess: '#3DC28A',
+    toastError: '#FF7A6E',
   },
 };
 
@@ -44,3 +58,5 @@ export function useNavigationTheme(): Theme {
     },
   };
 }
+
+export const font = 'General Sans';

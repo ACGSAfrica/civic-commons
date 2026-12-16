@@ -306,7 +306,9 @@ function OnboardingForm({ user }) {
                   ["Starting with", pillar ? PILLARS[pillar].label : "Your dashboard"],
                 ]}
               />
-              <GuideTip>Here&apos;s what I saved. You can change it any time from the account menu.</GuideTip>
+              <GuideTip>
+                Here&apos;s what I saved. You can change it any time from Edit profile in the account menu.
+              </GuideTip>
             </>
           )}
         </div>
@@ -316,7 +318,7 @@ function OnboardingForm({ user }) {
             <Button
               type="button"
               variant="ghost"
-              className="mx-auto rounded-xs text-muted-foreground"
+              className="mx-auto translate-x-6 rounded-xs text-muted-foreground"
               onClick={() => {
                 setPillar("");
                 api.updateMe({ pillar: null }).catch(() => {});

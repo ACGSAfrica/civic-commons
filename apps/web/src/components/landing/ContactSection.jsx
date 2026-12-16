@@ -7,9 +7,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 const TOPICS = ["Taking courses", "Creating a course", "Partnering with us", "Something else"];
 const ROLES = ["Learner", "Educator or course creator", "Organisation or NGO", "Other"];
 
-export const FIELD =
+const FIELD =
   "w-full rounded-none border border-transparent bg-surface px-6 py-4 text-base text-ink outline-none transition-colors duration-150 placeholder:text-steel-muted hover:border-line-soft focus:border-ink focus:bg-white";
-export const LABEL = "mb-3 block text-lg text-ink";
+const LABEL = "mb-3 block text-lg text-ink";
 
 // Open palm tilted mid-wave, with two motion strokes.
 function WaveIcon({ className }) {
