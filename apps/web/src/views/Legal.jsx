@@ -108,7 +108,7 @@ export function Privacy() {
           "Account details: your name, email address and sign-in information when you create an account.",
           "Learning activity: courses you enrol in, lessons completed, quiz answers and scores, and certificates issued.",
           "Course discussions: posts and replies you write in a course discussion, which other learners enrolled in that course and its moderators can read, and any reports you make about a post.",
-          "Messages: what you send through the contact form or a fellowship application, and your email address if you subscribe to updates.",
+          "Messages: what you send through the contact form, and your email address if you subscribe to updates.",
           "Technical data: basic logs such as IP address and browser type, used to keep the service secure and working.",
         ],
         [
@@ -125,7 +125,7 @@ export function Privacy() {
         ],
         [
           "Retention",
-          "We keep account and learning records while your account is active. If you ask us to delete your account we remove your personal information, except where we must keep it to meet legal obligations. Messages sent through the contact form are deleted after 12 months. Fellowship applications that are declined are deleted 12 months after the decision.",
+          "We keep account and learning records while your account is active. If you ask us to delete your account we remove your personal information, except where we must keep it to meet legal obligations. Messages sent through the contact form are deleted after 12 months.",
         ],
         [
           "Your rights",

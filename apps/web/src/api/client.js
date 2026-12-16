@@ -34,17 +34,9 @@ const entity = (name) => {
 
 export const api = {
   entities: Object.fromEntries(
-    [
-      "Course",
-      "Module",
-      "Lesson",
-      "Quiz",
-      "QuizAttempt",
-      "Enrollment",
-      "Certificate",
-      "CourseRating",
-      "FellowshipApplication",
-    ].map((n) => [n, entity(n)]),
+    ["Course", "Module", "Lesson", "Quiz", "QuizAttempt", "Enrollment", "Certificate", "CourseRating"].map(
+      (n) => [n, entity(n)],
+    ),
   ),
   me: () => request("/api/me"),
   updateMe: (data) => request("/api/me", { method: "PATCH", body: data }),
@@ -95,9 +87,6 @@ export const api = {
     remove: (courseId, enrollmentId) =>
       request(`/api/courses/${courseId}/learners/${enrollmentId}`, { method: "DELETE" }),
   },
-  applyForFellowship: (data) => request("/api/fellowship/applications", { method: "POST", body: data }),
-  setFellowshipStatus: (id, status) =>
-    request(`/api/fellowship/applications/${id}`, { method: "PATCH", body: { status } }),
   sendContact: (data) => request("/api/contact", { method: "POST", body: data }),
   verifyCertificate: (code) => request(`/api/certificates/verify/${encodeURIComponent(code)}`),
   upload: (file) => {

@@ -8,7 +8,6 @@ export default async function sitemap() {
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/courses`, changeFrequency: "daily", priority: 0.8 },
     ...courses.map((c) => ({ url: `${SITE_URL}/courses/${c.id}`, lastModified: c.updated_date })),
-    { url: `${SITE_URL}/fellowship` },
     { url: `${SITE_URL}/verify` },
     { url: `${SITE_URL}/privacy` },
     { url: `${SITE_URL}/terms` },

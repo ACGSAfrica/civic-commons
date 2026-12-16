@@ -64,6 +64,13 @@
       "when": 1797233103960,
       "tag": "0008_learning_streak",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797421096657,
+      "tag": "0009_drop_fellowship_applications",
+      "breakpoints": true
     }
   ]
 }

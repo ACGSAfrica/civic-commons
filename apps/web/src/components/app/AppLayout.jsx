@@ -60,7 +60,6 @@ import {
 import {
   Award,
   FilePlus,
-  Fellowship,
   CoursesNav,
   ChevronDown,
   HomeNav,
@@ -89,7 +88,6 @@ const STEWARD = [
   { to: "/steward", label: "Review queue", icon: Stamp, count: "pending" },
   { to: "/admin/access", label: "Access control", icon: KeyRound },
   { to: "/moderation", label: "Reported posts", icon: Flag, count: "reports" },
-  { to: "/admin/fellowship", label: "Fellowship applications", icon: Fellowship },
 ];
 
 export const initials = (name) =>

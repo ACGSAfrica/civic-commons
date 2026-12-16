@@ -2,7 +2,7 @@ import { Logger } from '@nestjs/common';
 
 const log = new Logger('Email');
 
-/** The team inbox for the contact form, fellowship applications and post reports. */
+/** The team inbox for the contact form and post reports. */
 export const teamInbox = () =>
   (process.env.CONTACT_EMAIL || 'support@centerforgovernance.org')
     .split(',')

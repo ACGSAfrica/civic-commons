@@ -195,17 +195,6 @@ export const postReports = pgTable(
   (t) => [unique().on(t.created_by_id, t.post_id), index().on(t.course_id)],
 );
 
-/** Public Y-PEG fellowship applications: separate from course enrolment and need no account. */
-export const fellowshipApplications = pgTable('fellowship_applications', {
-  ...base,
-  name: text().notNull(),
-  email: text().notNull(),
-  country: text().notNull(),
-  organisation: text(),
-  motivation: text().notNull(),
-  status: text().notNull().default('new'),
-});
-
 export type User = typeof users.$inferSelect;
 
 export const contactMessages = pgTable('contact_messages', {
